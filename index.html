@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web za apartmane</title>
+<meta name="claude:search" content="Prodajna stranica za izradu web stranica za apartmane, u tamnim tonovima. Posjetitelj odgovara je li vlasnik, a zatim prolazi odvojene dijelove: prezentaciju o direktnim rezervacijama i Booking proviziji, kalkulator uštede, ponudu s cijenom i usporedbom te poklon panel s QR kodom za recenzije.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{ /* jedna tamna tema; raspored: odvojene vodoravne trake, jedna ispod druge */
+  color-scheme:dark;
+  --bg:#0a1319; --band:#0e1a22; --surface:#132430; --ink:#e8eff2; --muted:#93a7b3; --line:#22394a;
+  --sea:#4fb8d6; --sea-soft:#123345; --sun:#f0b24f; --ota:#ef7f68; --good:#5fcd9b; --on-accent:#05202a;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --body:"Instrument Sans","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.02em}
+p{margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--sun);outline-offset:3px}
+.btn{border:1px solid var(--sea);background:var(--sea);color:var(--on-accent);padding:13px 22px;border-radius:2px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--sea);font-weight:600}
+.num{font-variant-numeric:tabular-nums}
+.sub{color:var(--muted)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:10;background:rgba(10,19,25,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-weight:700;font-size:19px}
+.brand span{color:var(--sea);font-weight:600}
+.steps{display:flex;gap:2px;flex-wrap:wrap}
+.steps button{border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);padding:6px 10px;font-size:14px;font-weight:500}
+.steps button:hover,.steps button[aria-current="true"]{color:var(--ink);border-color:var(--sea)}
+/* trake */
+.band{padding:76px 0;border-top:1px solid var(--line);scroll-margin-top:64px}
+.band.alt{background:var(--band)}
+.sechead{display:grid;gap:10px;margin-bottom:30px}
+.sechead .no{font:700 13px var(--display);letter-spacing:.16em;color:var(--sea);display:flex;align-items:center;gap:12px}
+.sechead .no::after{content:"";height:1px;width:56px;background:var(--sea)}
+.sechead h2{font-size:clamp(30px,4.6vw,50px)}
+.sechead p{color:var(--muted);max-width:60ch}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand">Web za apartmane</div>
+  <nav class="steps" id="steps" hidden aria-label="Dijelovi stranice">
+    <button data-to="prez">Zašto web</button>
+    <button data-to="kalk">Kalkulator</button>
+    <button data-to="ponuda">Ponuda</button>
+    <button data-to="poklon">Poklon</button>
+  </nav>
+</div></header>
+
+<main>
+<!-- 01 PITANJE -->
+<style>
+.gate{padding:72px 0 80px;border-top:0}
+.gate-grid{max-width:760px}
+.gate h1{font-size:clamp(38px,6vw,68px);margin:14px 0 18px}
+.gate p.lead{color:var(--muted);max-width:46ch;margin-bottom:30px}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px}
+.choice button{text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:22px;border-radius:2px;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,background .15s}
+.choice button b{font-family:var(--display);font-size:22px;white-space:nowrap}
+.choice button small{color:var(--muted);font-size:14px}
+.choice button:hover{border-color:var(--sea);background:var(--sea-soft)}
+.choice button[aria-pressed="true"]{border-color:var(--sea);background:var(--sea-soft);box-shadow:inset 3px 0 0 var(--sea)}
+.scene{margin:0;border:1px solid var(--line);aspect-ratio:4/5;position:relative;overflow:hidden;background:var(--surface)}
+.scene svg{width:100%;height:100%;display:block}
+.scene figcaption{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--muted);background:var(--bg);padding:2px 8px;border:1px solid var(--line)}
+.nope{margin-top:28px;border:1px solid var(--ota);padding:22px;max-width:560px;display:grid;gap:12px;background:var(--surface)}
+.nope h3{font-size:26px}
+.nope p{color:var(--muted)}
+.nope .btn{justify-self:start}
+@media (max-width:800px){.gate-grid{grid-template-columns:1fr}.scene{aspect-ratio:16/10}.choice{grid-template-columns:1fr}}
+</style>
+<section class="band gate" id="pitanje"><div class="wrap gate-grid">
+  <div>
+    <div class="eyebrow">Prije nego krenemo</div>
+    <h1>Jeste li vlasnik apartmana ili ih vodite za nekoga?</h1>
+    <p class="lead">Ova stranica pokazuje vlasnicima koliko novca ostavljaju na provizijama i kako dio vratiti vlastitom web stranicom.</p>
+    <div class="choice">
+      <button id="isOwner" aria-pressed="false"><b>Vlasnik sam</b><small>Apartman je moj i ja odlučujem.</small></button>
+      <button id="isManager" aria-pressed="false"><b>Vodim apartmane</b><small>Upravljam za vlasnika.</small></button>
+    </div>
+    <div class="nope" id="nope" hidden role="status">
+      <h3>Ovo nije za vas.</h3>
+      <p>Ponuda je namijenjena vlasnicima, jer oni plaćaju proviziju i odlučuju o vlastitoj web stranici. Ako poznajete vlasnika kojem bi ovo koristilo, slobodno mu proslijedite stranicu.</p>
+      <button class="btn ghost" id="back">← Natrag na pitanje</button>
+    </div>
+  </div>
+</div></section>
+
+<!-- 02 PREZENTACIJA -->
+<style>
+.deck{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border:1px solid var(--line);background:var(--surface);scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;min-width:0;max-width:100%;scroll-snap-align:start;padding:clamp(24px,5vw,56px);display:flex;flex-direction:column;gap:20px;min-height:520px}
+.slide h2{font-size:clamp(28px,4.2vw,46px);max-width:22ch}
+.slide p{max-width:62ch}
+.deckbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.deckbar .count{color:var(--muted);font-size:14px;display:flex;gap:6px;align-items:center}
+.dots{display:flex;gap:6px;margin-left:10px}
+.dots i{width:22px;height:3px;background:var(--line)}
+.dots i.on{background:var(--sea)}
+.deckbar .grp{display:flex;gap:8px}
+.src{font-size:12.5px;color:var(--muted);margin-top:auto;max-width:90ch}
+.src a{color:inherit}
+.chart{display:grid;gap:14px;max-width:780px}
+.crow{display:grid;grid-template-columns:160px 1fr;gap:14px;align-items:center}
+.crow .name{font-weight:600;font-size:15px}
+.crow .name small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.bars{display:grid;gap:4px;border-left:1px solid var(--muted);padding:2px 0}
+.bar{height:18px;display:flex;align-items:center;font-size:13px;white-space:nowrap}
+.bar i{display:block;height:100%;margin-right:8px}
+.bar.d i{background:var(--sea)}.bar.o i{background:var(--ota)}
+.bar.na{color:var(--muted);padding-left:8px;font-style:italic}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px}
+.legend .d::before{background:var(--sea)}.legend .o::before{background:var(--ota)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.fact{padding:20px 20px 20px 0;border-right:1px solid var(--line);margin-right:20px}
+.fact:last-child{border:0;margin:0}
+.fact b{font-family:var(--display);font-size:clamp(40px,6vw,64px);color:var(--sea);display:block;line-height:1}
+.fact span{font-size:15px;color:var(--muted)}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line)}
+.flow div{padding:16px;border-right:1px solid var(--line);font-size:15px;color:var(--muted)}
+.flow div:last-child{border:0;background:var(--sea-soft);color:var(--ink)}
+.flow b{display:block;font-family:var(--display);font-size:18px;margin-bottom:4px;color:var(--ink)}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.qa div{border-top:1px solid var(--line);padding:14px 0}
+.qa b{display:block;margin-bottom:4px}
+.qa span{color:var(--muted);font-size:15px}
+.take{font:600 clamp(18px,2.2vw,22px)/1.35 var(--display);max-width:60ch;border-left:3px solid var(--sun);padding-left:14px}
+.lcwrap{overflow-x:auto}
+.lcwrap svg{display:block;width:100%;min-width:560px;height:auto}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
+.how div{display:grid;grid-template-columns:14px 1fr;gap:2px 10px;font-size:15px}
+.how i{width:14px;height:4px;margin-top:10px;grid-row:span 2}
+.how span{color:var(--muted)}
+.serp{border:1px solid var(--line);background:var(--bg);padding:18px;display:grid;gap:14px}
+.serp .q{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:16px}
+.serp .q i{width:14px;height:14px;border:2px solid var(--muted);border-radius:50%;position:relative}
+.serp .q i::after{content:"";position:absolute;width:6px;height:2px;background:var(--muted);right:-6px;bottom:-3px;transform:rotate(45deg)}
+.serp .r{display:grid;gap:2px;font-size:14px;padding-left:12px;border-left:2px solid transparent}
+.serp .r small{color:var(--muted);font-size:12px}
+.serp .r b{color:#8ab4f8;font-weight:500;font-size:16px}
+.serp .r span{color:var(--muted)}
+.serp .r.me{border-color:var(--good);background:var(--sea-soft);padding:10px 12px}
+.pitch{display:grid;gap:8px;align-content:center}
+.pitch b{font-family:var(--display);font-size:clamp(56px,8vw,88px);line-height:1;color:var(--sea)}
+.pitch span{font-size:17px}
+.pitch p{color:var(--muted);margin-top:8px}
+.funnel{display:grid;gap:8px}
+.fs{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;align-items:center}
+.fb{height:48px;width:var(--w,100%);background:var(--sea);display:flex;align-items:center;padding:0 14px;color:var(--on-accent);font:700 22px var(--display)}
+.fs:nth-child(2) .fb{opacity:.85}
+.fs.lost .fb{background:transparent;border:1px dashed var(--ota);color:var(--ota);font-size:16px;width:60%}
+.fs.lost .ft b{color:var(--ota)}
+.fs.win .fb{background:var(--good)}
+.ft{display:grid;gap:2px;font-size:15px}
+.ft span{color:var(--muted)}
+.tlwrap{overflow-x:auto}
+.tl{display:grid;grid-template-columns:repeat(10,minmax(54px,1fr));min-width:560px;border:1px solid var(--line)}
+.tl .m{padding:10px 6px 8px;text-align:center;font-size:13px;color:var(--muted);border-right:1px solid var(--line)}
+.tl .m:nth-child(10){border-right:0}
+.tl .m.sez{color:var(--sun)}
+.tl .band{grid-row:2;padding:10px 12px;font-size:14px;font-weight:600;border-top:1px solid var(--line)}
+.tl .b1{background:var(--sun);color:var(--on-accent)}
+.tl .b2{background:var(--sea-soft);color:var(--sea)}
+.tl .b3{background:var(--good);color:var(--on-accent)}
+.tl .sz{grid-row:3;border-top:1px solid var(--line);padding:6px 12px;font-size:13px;color:var(--sun);text-align:center;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(240,178,79,.08) 6px 12px)}
+.dep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.dep-c{border:1px solid var(--line);padding:22px;display:grid;gap:8px;align-content:start;background:var(--bg)}
+.dep-c .tag{justify-self:start;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;padding:3px 10px;border:1px solid}
+.dep-c.no .tag{color:var(--ota);border-color:var(--ota)}
+.dep-c.yes{border-color:var(--good);background:var(--sea-soft)}
+.dep-c.yes .tag{color:var(--good);border-color:var(--good)}
+.dep-c b{font:600 clamp(20px,2.4vw,26px)/1.2 var(--display)}
+.dep-c p{color:var(--muted)}
+.dep-c em{font-style:normal;color:var(--ink);font-weight:600}
+.chat{border:1px solid var(--line);background:var(--bg);padding:18px;display:grid;gap:12px;align-content:start}
+.msg{padding:12px 14px;font-size:15px;max-width:90%;border-radius:12px;line-height:1.5}
+.msg.u{justify-self:end;background:var(--sea-soft);border-bottom-right-radius:2px}
+.msg.a{justify-self:start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:2px;color:var(--muted)}
+.msg.a b{color:var(--ink)}
+.msg small{display:block;font-size:12px;color:var(--sea);margin-bottom:4px;font-weight:600}
+.msg .lnk{color:#8ab4f8}
+.pitch .src{margin-top:10px}
+.path{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.pstep{display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--bg);padding:10px 16px;flex:1;min-width:220px}
+.pstep b{font:700 30px var(--display);color:var(--sea)}
+.arr{align-self:center;color:var(--muted);font-style:normal;font-size:22px}
+.fork{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.way{border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:14px;background:var(--bg)}
+.way.no{border-color:var(--ota)}
+.way.yes{border-color:var(--good);background:var(--sea-soft)}
+.way .tag{align-self:flex-start;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;padding:3px 10px;border:1px solid}
+.way.no .tag{color:var(--ota)}.way.yes .tag{color:var(--good)}
+.way ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.way li{display:grid;gap:2px;padding-left:14px;border-left:2px solid var(--line)}
+.way li b{font-size:16px}
+.way li span{color:var(--muted);font-size:15px}
+.res{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:2px}
+.res b{font:600 24px var(--display)}
+.way.no .res b{color:var(--ota)}.way.yes .res b{color:var(--good)}
+.res span{color:var(--muted);font-size:15px}
+.obj{justify-content:center}
+.said{margin:0;font:600 clamp(26px,3.8vw,42px)/1.15 var(--display);border-left:3px solid var(--ota);padding-left:20px;max-width:26ch;color:var(--ink)}
+.reply{font-size:clamp(18px,2.1vw,22px);line-height:1.55;max-width:58ch}
+.reply::before{content:"Odgovor";display:block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--sea);font-weight:600;margin-bottom:8px}
+@media (max-width:760px){.how,.fs,.dep,.fork{grid-template-columns:1fr}.arr{transform:rotate(90deg);align-self:flex-start;margin-left:24px}.fs{gap:6px}}
+@media (max-width:760px){.facts,.flow,.qa{grid-template-columns:1fr}.fact,.flow div{border-right:0;border-bottom:1px solid var(--line);margin:0}.crow{grid-template-columns:1fr;gap:4px}.slide{min-height:0}}
+</style>
+<section class="band alt locked" id="prez" hidden><div class="wrap">
+  <div class="sechead"><div class="no">02 · PREZENTACIJA</div><h2>Zašto vam treba vlastiti web</h2></div>
+  <div class="deck" id="d1" tabindex="0" aria-label="Prezentacija: zašto vam treba web">
+    <article class="slide">
+      <div class="eyebrow">Podaci po godinama</div>
+      <h2>Kako gosti rezerviraju smještaj, iz godine u godinu</h2>
+      <div class="chips" id="cty" role="group" aria-label="Odaberite zemlju">
+        <button type="button" data-c="eu" aria-pressed="true">Europa</button>
+        <button type="button" data-c="de" aria-pressed="false">Njemačka</button>
+        <button type="button" data-c="it" aria-pressed="false">Italija</button>
+        <button type="button" data-c="hr" aria-pressed="false">Hrvatska</button>
+      </div>
+      <p class="take" id="lcTake"></p>
+      <div class="lcwrap"><svg id="lc" viewBox="0 0 760 320" role="img" aria-label="Linijski graf: udio izravnih rezervacija i rezervacija preko posrednika po godinama"></svg></div>
+      <div class="how">
+        <div><i style="background:var(--sea)"></i><b>Izravno kod domaćina</b><span>Gost rezervira preko weba, telefonom ili mailom. Nema provizije.</span></div>
+        <div><i style="background:var(--ota)"></i><b>Preko Bookinga i sličnih</b><span>Booking, Expedia i drugi portali. Na svaku rezervaciju plaćate proviziju.</span></div>
+      </div>
+      <p class="src"><span id="lcSrc"></span> Izvor: HOTREC, European Hotel Distribution Study 2026. Brojke su udio noćenja u hotelima; ostatak do 100 % čine agencije, turoperatori i ostali kanali. Za UK i SAD ne postoji usporediv niz po godinama.</p>
+    </article>
+
+    <article class="slide">
+      <div class="eyebrow">Kako vas gost traži</div>
+      <h2>Gost upiše „apartman Rovinj". Bez weba vas tamo nema.</h2>
+      <div class="two">
+        <div class="serp" role="img" aria-label="Primjer Google pretrage u kojoj se uz Booking i Airbnb pojavljuje i vaš web">
+          <div class="q"><span>apartman Rovinj</span><i></i></div>
+          <div class="r"><small>booking.com</small><b>Apartmani u Rovinju</b><span>Usporedite cijene i rezervirajte…</span></div>
+          <div class="r"><small>airbnb.com</small><b>Rovinj, smještaj za odmor</b><span>Kuće i apartmani za odmor…</span></div>
+          <div class="r me"><small>vas-apartman.hr</small><b>Apartman uz more, Rovinj · rezervirajte izravno</b><span>5 % jeftinije nego na Bookingu. Javite nam se izravno.</span></div>
+        </div>
+        <div class="pitch">
+          <b class="num">32 %</b>
+          <span>gostiju smještaj traži na Googleu upisom „apartman + mjesto"</span>
+          <p>Kad imate web, Google vas može pokazati baš tim gostima, odmah uz Booking i Airbnb. Bez weba vide samo portale i rezerviraju tamo.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="slide">
+      <div class="eyebrow">Kako vas gost traži · AI asistenti</div>
+      <h2>Sve više gostiju pita ChatGPT za preporuku</h2>
+      <div class="two">
+        <div class="chat" role="img" aria-label="Primjer razgovora u kojem AI asistent preporučuje apartman s vlastitim webom">
+          <div class="msg u">Preporuči mi apartman u Rovinju za obitelj, blizu plaže, 10 dana u srpnju.</div>
+          <div class="msg a"><small>AI asistent</small>Evo nekoliko prijedloga:<br><b>Apartman uz more, Rovinj</b> · 150 m do plaže, terasa i parking. Slike, cijene i uvjete vidite na <span class="lnk">vas-apartman.hr</span>.<br>…</div>
+        </div>
+        <div class="pitch">
+          <b class="num">67 %</b>
+          <span>putnika planira putovanja uz pomoć AI alata kao što je ChatGPT</span>
+          <p>AI asistent preporučuje smještaj o kojem na internetu nađe jasne podatke: lokaciju, opis, cijene i uvjete. Vlastiti web mu daje upravo to, a gost iz razgovora često ode ravno na vašu stranicu.</p>
+          <p class="src">TravelBoom, anketa 500 putnika u SAD-u, listopad 2026. Godinu ranije bilo je 63 %.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="slide">
+      <div class="eyebrow">Put gosta · primjer na 100 gostiju</div>
+      <h2>Od Bookinga do vašeg telefona</h2>
+      <div class="path">
+        <div class="pstep"><b class="num">100</b><span>gostiju nađe vaš apartman na Bookingu</span></div>
+        <i class="arr" aria-hidden="true">→</i>
+        <div class="pstep"><b class="num">99</b><span>pogleda lokaciju na Google Maps</span></div>
+      </div>
+      <div class="fork">
+        <div class="way no">
+          <span class="tag">Imate samo broj telefona</span>
+          <ol>
+            <li><b>Što gost vidi</b><span>Pin na karti, broj telefona i malo recenzija. Nema slika, cijene ni uvjeta.</span></li>
+            <li><b>Većina ne nazove</b><span>Strancu je nezgodno zvati nepoznat broj na stranom jeziku, a ne zna ni cijenu ni uvjete.</span></li>
+          </ol>
+          <div class="res"><b>Vrati se na Booking</b><span>i rezervira tamo. Vi plaćate proviziju i PDV na nju.</span></div>
+        </div>
+        <div class="way yes">
+          <span class="tag">Imate web</span>
+          <ol>
+            <li><b>80 % otvori vaš web</b><span>To je 79 od 99 gostiju. Vide slike, opis, cijenu i uvjete.</span></li>
+            <li><b>Skoro 90 % njih nazove ili pošalje upit</b><span>Na webu piše „5 % jeftinije nego na Bookingu" i „depozit 50 %". Apartman su već vidjeli, a dobiju i popust.</span></li>
+          </ol>
+          <div class="res"><b class="num">Oko 71 od 100</b><span>javi vam se izravno. Nije svaki upit rezervacija, ali svaka rezervacija s weba je bez provizije.</span></div>
+        </div>
+      </div>
+      <p class="src">Postoci su procjena iz prakse. Kako do više recenzija, pokazat ću vam na kraju.</p>
+    </article>
+
+    <article class="slide">
+      <div class="eyebrow">Depozit od 50 %</div>
+      <h2>Depozit mijenja vaše goste, i to na bolje</h2>
+      <div class="dep">
+        <div class="dep-c no">
+          <span class="tag">Zaobilaze depozit</span>
+          <b>Gosti koji rezerviraju 3 apartmana odjednom</b>
+          <p>pa u zadnji tren biraju jedan, a ostale otkažu. Kod objekta s 50 % depozita ne rezerviraju.</p>
+        </div>
+        <div class="dep-c yes">
+          <span class="tag">Rado ga prihvaćaju</span>
+          <b>Obitelji i gosti na duljem boravku</b>
+          <p>kad su uvjeti jasno napisani, na primjer: <em>besplatan otkaz i povrat depozita do 30 ili 45 dana prije dolaska.</em></p>
+        </div>
+      </div>
+      <p class="take">Na vašem webu tako se odlučuje puno više gostiju koji dolaze na duži boravak, a manje je otkazivanja u zadnji tren.</p>
+    </article>
+
+    <article class="slide">
+      <div class="eyebrow">Zašto sada</div>
+      <h2>Googleu treba 2 do 3 mjeseca da vas počne prikazivati</h2>
+      <p>Nova stranica ne pojavi se na Googleu odmah. Treba 2 do 3 mjeseca da je Google indeksira i počne pokazivati gostima. Zato je najbolje web napraviti ranije, da radi za vas kad krenu rezervacije za sezonu.</p>
+      <div class="tlwrap"><div class="tl" id="tl"></div></div>
+      <p class="take" id="tlTake"></p>
+    </article>
+
+    <article class="slide obj">
+      <div class="eyebrow">Čest prigovor · 1 / 2</div>
+      <blockquote class="said">„Popunjeni smo cijelu sezonu preko Bookinga / Airbnba, ne treba nam web."</blockquote>
+      <p class="reply">To je super čuti, pogotovo uz ovakve ocjene. Ali baš zato što ste puni, vlastiti web vam služi da prebacite dio tih istih gostiju, i stare goste koji se vraćaju, na direktnu rezervaciju bez provizije. Na 10.000 eura prometa, Booking uzme 1.500 eura provizije, na to platite 375 eura PDV-a i oko 150 eura za naplatu karticom. To je ukupno 2.025 eura. Vrijedi li 10 minuta da vidite kako dio tog novca ostaviti sebi?</p>
+    </article>
+
+    <article class="slide obj">
+      <div class="eyebrow">Čest prigovor · 2 / 2</div>
+      <blockquote class="said">„Dobar nam je i samo Google profil / Facebook."</blockquote>
+      <p class="reply">Slažem se, Google profil vam dovodi ljude, ali kad stranac treba uplatiti akontaciju za ljetovanje, puno lakše šalje novac kad vidi urednu web stranicu s točnim uvjetima i slikama nego samo preko poruke.</p>
+    </article>
+  </div>
+  <div class="deckbar">
+    <span class="count"><span id="d1count">1 / 5</span><span class="dots" id="d1dots"></span></span>
+    <div class="grp"><button class="btn ghost" id="d1prev">← Natrag</button><button class="btn" id="d1next">Dalje →</button></div>
+  </div>
+</div></section>
+
+<!-- 03 KALKULATOR -->
+<style>
+.step{display:grid;grid-template-columns:56px minmax(0,1fr);gap:18px;border-top:1px solid var(--line);padding:28px 0}
+.step .n{font-family:var(--display);font-size:44px;font-weight:700;color:var(--sea);line-height:.9}
+.step h3{font-size:clamp(22px,3vw,28px);margin-bottom:6px}
+.hint{color:var(--muted);font-size:15px;margin-top:14px}
+.ask{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.ask input[type=range]{flex:1;min-width:200px;accent-color:var(--sea);height:28px}
+.money{display:flex;align-items:center;border:1px solid var(--sea);background:var(--surface)}
+.money input{width:130px;border:0;background:transparent;color:var(--ink);font:600 24px var(--display);padding:8px 6px 8px 12px;text-align:right}
+.money span{padding-right:12px;font:600 22px var(--display)}
+.money.pct input{width:80px;font-size:20px}
+.money.pct span{font-size:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chips button{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 16px;border-radius:999px;font-weight:600}
+.chips button small{font-weight:400;opacity:.75}
+.chips button[aria-pressed="true"]{background:var(--sea);border-color:var(--sea);color:var(--on-accent)}
+.pill{border:1px solid var(--sea);padding:6px 14px;font:600 20px var(--display);min-width:76px;text-align:center}
+.loss{margin-top:22px;border:1px solid var(--line);background:var(--surface);padding:22px}
+.loss .big span{display:block;color:var(--muted);font-size:15px}
+.loss .big b{font-family:var(--display);font-size:clamp(44px,7vw,68px);color:var(--ota);line-height:1.05}
+.bar3{display:flex;height:40px;margin:18px 0 12px;background:var(--bg)}
+.bar3 i{display:block;height:100%}
+.bar3 .k{background:var(--sea)}.bar3 .c{background:var(--ota)}.bar3 .v{background:var(--sun)}.bar3 .f{background:#c792ea}
+.legend3{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 32px;font-size:14px;color:var(--muted)}
+.legend3 li::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--c)}
+.legend3 b{display:block;font:600 20px var(--display);color:var(--ink)}
+.split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);background:var(--surface);margin-top:18px}
+.card{padding:20px;display:flex;flex-direction:column;gap:8px;border-right:1px solid var(--line)}
+.card:last-child{border-right:0}
+.card h4{font:600 18px var(--display);margin:0 0 4px}
+.ln{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:var(--muted);border-bottom:1px dashed var(--line);padding-bottom:6px}
+.ln .neg{color:var(--ota)}
+.keep{margin-top:auto;padding-top:8px}
+.keep span{display:block;font-size:13px;color:var(--muted)}
+.keep b{font-family:var(--display);font-size:clamp(28px,3.6vw,38px)}
+.card.bad .keep b{color:var(--ota)}.card.good .keep b{color:var(--good)}
+.card.best{background:var(--sea-soft)}
+.delta{font-style:normal;align-self:flex-start;border:1px solid var(--good);color:var(--good);padding:3px 10px;font-size:14px;font-weight:600}
+.split.two-up{grid-template-columns:repeat(2,minmax(0,1fr))}
+.two-up .card span{color:var(--muted);font-size:15px}
+.two-up .card b{font-family:var(--display);font-size:clamp(36px,5.5vw,56px);line-height:1.05}
+.two-up .card.best b{color:var(--good)}
+.two-up .card small{color:var(--muted);font-size:14px}
+.yrs .card{gap:6px}
+.yrs .card span{color:var(--muted);font-size:15px}
+.yrs .card b{font-family:var(--display);font-size:clamp(32px,4.4vw,48px);line-height:1.05}
+.yrs .card.bad b{color:var(--ota)}.yrs .card.best b{color:var(--good)}
+.yrs .card small{color:var(--muted);font-size:14px}
+.note{border-left:2px solid var(--sun);padding:4px 0 4px 14px;max-width:70ch;margin-top:18px}
+.note b{font-family:var(--display)}
+.costs{margin-top:18px;border:1px solid var(--line);background:var(--surface)}
+.ch{padding:16px 20px;border-bottom:1px solid var(--line);display:grid;gap:2px}
+.ch h4{font:600 18px var(--display)}
+.ch span{color:var(--muted);font-size:14px}
+.cr{display:grid;grid-template-columns:52px minmax(0,1.1fr) minmax(0,1.4fr) 110px;gap:14px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
+.cr.off .cn,.cr.off .ci,.cr.off .ca{opacity:.4}
+.cn b{display:block;font-size:15px}
+.cn small{color:var(--muted);font-size:13px}
+.ci{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ci input{width:72px;padding:6px 8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;text-align:right;border-radius:2px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;width:100%}
+.seg button{border:1px solid var(--line);background:var(--bg);color:var(--muted);padding:4px 10px;border-radius:999px;font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--sea);border-color:var(--sea);color:var(--on-accent);font-weight:600}
+.ca{text-align:right;font-size:16px}
+.sw{position:relative;display:inline-block;width:44px;height:24px;cursor:pointer}
+.sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sw i{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:background .15s}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
+.sw input:checked+i{background:var(--sea)}
+.sw input:checked+i::after{transform:translateX(20px);background:var(--on-accent)}
+.sw input:focus-visible+i{outline:2px solid var(--sun);outline-offset:2px}
+.ct{display:flex;justify-content:space-between;gap:12px;padding:14px 20px;font-weight:600;background:var(--sea-soft)}
+.ct b{font:600 20px var(--display);color:var(--ota)}
+.cf{padding:12px 20px;font-size:13px;color:var(--muted)}
+@media (max-width:760px){.cr{grid-template-columns:52px 1fr;gap:8px 12px}.ci,.ca{grid-column:2}.ca{text-align:left}}
+@media (max-width:760px){.step{grid-template-columns:1fr;gap:6px}.split,.split.two-up{grid-template-columns:1fr}.card{border-right:0;border-bottom:1px solid var(--line)}.card:last-child{border-bottom:0}}
+</style>
+<section class="band locked" id="kalk" hidden><div class="wrap">
+  <div class="sechead"><div class="no">03 · KALKULATOR</div><h2>Koliko vam ostaje, a koliko odlazi Bookingu</h2><p>Tri koraka. Pomaknite klizač ili upišite svoj iznos, a troškove uključite po želji. Sve se računa odmah.</p></div>
+  <div class="step">
+    <div class="n">1</div>
+    <div>
+      <h3>Koliko su vam gosti platili preko Bookinga u sezoni?</h3>
+      <p class="hint">Ukupan iznos rezervacija, prije provizije.</p>
+      <div class="ask">
+        <input type="range" id="rev" min="1000" max="60000" step="500" value="10000" aria-label="Iznos rezervacija preko Bookinga">
+        <label class="money"><input id="revN" type="number" min="0" step="100" value="10000" inputmode="numeric" aria-label="Iznos u eurima"><span>€</span></label>
+      </div>
+      <p class="hint">Vaša Booking provizija <small>(točnu stopu vidite u Booking Extranetu)</small></p>
+      <div class="chips" id="commChips">
+        <button type="button" data-v="12" aria-pressed="false">12 %</button>
+        <button type="button" data-v="15" aria-pressed="true">15 % <small>najčešće</small></button>
+        <button type="button" data-v="18" aria-pressed="false">18 % <small>Preferred Partner</small></button>
+      </div>
+      <p class="hint">Naplata karticom preko Bookinga <small>(Payments by Booking, obično 1,1 do 3,1 %, ovisno o zemlji i načinu isplate)</small></p>
+      <div class="ask"><label class="money pct"><input id="card" type="number" min="0" max="10" step="0.1" value="1.5" inputmode="decimal" aria-label="Naknada za naplatu karticom u postocima"><span>%</span></label></div>
+      <div class="loss">
+        <div class="big"><span>Od toga Booking i država uzmu</span><b class="num" id="lossBig">–</b></div>
+        <div class="bar3" id="bar3"></div>
+        <ul class="legend3" id="leg3"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="n">2</div>
+    <div>
+      <h3>Isti gosti, ali rezervirali na vašem webu</h3>
+      <p class="hint">Popust koji gostu date za rezervaciju na webu</p>
+      <div class="chips" id="discChips">
+        <button type="button" data-v="3" aria-pressed="false">3 %</button>
+        <button type="button" data-v="5" aria-pressed="true">5 %</button>
+        <button type="button" data-v="10" aria-pressed="false">10 %</button>
+      </div>
+      <div class="split" id="split"></div>
+      <div class="costs" id="costs">
+        <div class="ch"><h4>Ostali troškovi</h4><span>Uključite ono što vas se tiče. Iznosi su za cijelu sezonu i možete ih promijeniti.</span></div>
+        <div class="cr"><label class="sw"><input type="checkbox" id="on_clean" checked aria-label="Uključi čišćenje"><i></i></label><div class="cn"><b>Čišćenje</b><small>po dolasku gosta</small></div><div class="ci"><input id="clean_n" type="number" min="0" value="25" aria-label="Broj dolazaka"> dolazaka × <input id="clean_p" type="number" min="0" value="30" aria-label="Cijena čišćenja"> €</div><b class="ca num" id="a_clean"></b></div>
+        <div class="cr"><label class="sw"><input type="checkbox" id="on_util" checked aria-label="Uključi režije"><i></i></label><div class="cn"><b>Režije</b><small>struja, voda, internet, TV</small></div><div class="ci"><input id="util" type="number" min="0" value="900" aria-label="Režije"> €</div><b class="ca num" id="a_util"></b></div>
+        <div class="cr"><label class="sw"><input type="checkbox" id="on_supp" checked aria-label="Uključi potrošni materijal"><i></i></label><div class="cn"><b>Posteljina i potrošni materijal</b><small>ručnici, kozmetika, sredstva za čišćenje</small></div><div class="ci"><input id="supp" type="number" min="0" value="300" aria-label="Potrošni materijal"> €</div><b class="ca num" id="a_supp"></b></div>
+        <div class="cr"><label class="sw"><input type="checkbox" id="on_fix" checked aria-label="Uključi održavanje"><i></i></label><div class="cn"><b>Održavanje i sitni popravci</b><small>bojanje, kvarovi, zamjena opreme</small></div><div class="ci"><input id="fix" type="number" min="0" value="400" aria-label="Održavanje"> €</div><b class="ca num" id="a_fix"></b></div>
+        <div class="cr"><label class="sw"><input type="checkbox" id="on_obrt" checked aria-label="Uključi obveze paušalnog obrta"><i></i></label><div class="cn"><b>Paušalni obrt: porez i doprinosi</b><small>porez prema razredu prihoda, doprinosi prema vašem statusu</small></div><div class="ci"><div class="seg" id="obrtTip" role="group" aria-label="Status obrtnika"><button type="button" data-v="main" aria-pressed="false">obrt mi je glavni posao</button><button type="button" data-v="job" aria-pressed="true">uz zaposlenje</button><button type="button" data-v="pen" aria-pressed="false">umirovljenik</button></div><span>porez <span class="num" id="pz"></span> + doprinosi <span class="num" id="dz"></span></span></div><b class="ca num" id="a_obrt"></b></div>
+        <div class="cr"><label class="sw"><input type="checkbox" id="on_gr" aria-label="Uključi obveze građanina iznajmljivača"><i></i></label><div class="cn"><b>Građanin iznajmljivač: obveze po krevetu</b><small>paušalni porez, turistička pristojba, članarina TZ</small></div><div class="ci"><input id="beds" type="number" min="0" value="4" aria-label="Broj kreveta"> kreveta × (<input id="pk" type="number" min="0" value="100" aria-label="Paušalni porez po krevetu"> + <input id="tp" type="number" min="0" value="60" aria-label="Turistička pristojba po krevetu"> + <input id="cl" type="number" min="0" value="6" aria-label="Članarina po krevetu"> €)</div><b class="ca num" id="a_gr"></b></div>
+        <div class="cr"><label class="sw"><input type="checkbox" id="on_wine" aria-label="Uključi vino za goste"><i></i></label><div class="cn"><b>Vino za goste</b><small>dar uz panel za recenzije</small></div><div class="ci"><input id="wine_n" type="number" min="0" value="10" aria-label="Broj boca"> boca × <input id="wine_p" type="number" min="0" value="8" aria-label="Cijena boce"> €</div><b class="ca num" id="a_wine"></b></div>
+        <div class="ct"><span>Ukupno ostali troškovi</span><b class="num" id="a_tot"></b></div>
+        <p class="cf">Doprinosi obrta za 2026.: 290,98 € mjesečno ako vam je obrt glavni posao, jednom godišnje oko 297 do 1.575 € ako ste zaposleni, a umirovljenici ih ne plaćaju. Paušal po krevetu za građane iznajmljivače ovisi o općini.</p>
+      </div>
+      <p class="note" id="compete"></p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="n">3</div>
+    <div>
+      <h3>Koliko je to kroz godine rada?</h3>
+      <p class="hint">Iste brojke iz kartica, pomnožene s brojem godina. Računato bez rasta cijena i prometa.</p>
+      <div class="chips" id="yrChips">
+        <button type="button" data-v="10" aria-pressed="true">10 godina</button>
+        <button type="button" data-v="20" aria-pressed="false">20 godina</button>
+        <button type="button" data-v="30" aria-pressed="false">30 godina</button>
+      </div>
+      <div class="split yrs">
+        <div class="card bad"><span>Booking, PDV i naplata karticom uzmu</span><b class="num" id="yLoss">–</b><small id="yLossSub"></small></div>
+        <div class="card"><span>Vaš web vas košta</span><b class="num" id="yWeb">–</b><small id="yWebSub"></small></div>
+        <div class="card best"><span>Vama ostaje više s webom</span><b class="num" id="ySave">–</b><small id="ySaveSub"></small></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 04 PONUDA -->
+<style>
+.price{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.price s{font-family:var(--display);font-size:30px;color:var(--muted)}
+.price b{font-family:var(--display);font-size:clamp(60px,10vw,104px);line-height:1;color:var(--sea)}
+.price em{font-style:normal;border:1px solid var(--sun);color:var(--sun);padding:4px 10px;font-size:14px;font-weight:600}
+.sent{border:1px solid var(--line);border-left:3px solid var(--good);padding:12px 16px;max-width:none;background:var(--bg)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.list{display:grid;padding:0;margin:0;list-style:none;counter-reset:s}
+.list li{border-top:1px solid var(--line);padding:12px 0 12px 40px;position:relative;counter-increment:s}
+.list li::before{content:counter(s);position:absolute;left:0;top:10px;font-family:var(--display);font-weight:700;color:var(--sea);font-size:20px}
+.iban{border:1px dashed var(--muted);padding:14px 16px;font-variant-numeric:tabular-nums;background:var(--bg)}
+.iban small{display:block;color:var(--muted)}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);background:var(--bg)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+th,td{padding:12px 14px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td:not(:first-child),th:not(:first-child){white-space:nowrap}
+thead th{font-size:13px;color:var(--muted);font-weight:600}
+tbody tr:last-child td{border:0}
+.mine td{background:var(--sea-soft);font-weight:600}
+.mine td:first-child{box-shadow:inset 3px 0 0 var(--sea)}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+</style>
+<section class="band alt locked" id="ponuda" hidden><div class="wrap">
+  <div class="sechead"><div class="no">04 · PONUDA</div><h2>Moja ponuda</h2></div>
+  <div class="deck" id="d2" tabindex="0" aria-label="Prezentacija: ponuda">
+    <article class="slide">
+      <div class="eyebrow">Cijena</div>
+      <h2>Web stranica za vaš apartman</h2>
+      <div class="price"><s class="num">320 €</s><b class="num">304 €</b><em>5 % popusta ako se odlučite odmah</em></div>
+      <p class="sent">Kako će stranica izgledati, vidjeli ste na primjeru koji sam vam poslao.</p>
+      <p>Jednokratna cijena izrade. Održavanje je samo <b class="num">5,81 € godišnje</b>, bez mjesečnih troškova.</p>
+      <p class="sub" id="payback"></p>
+    </article>
+
+    <article class="slide">
+      <div class="eyebrow">Usporedba</div>
+      <h2>Kod mene i kod ostalih</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Ponuda</th><th>Izrada</th><th>Održavanje godišnje</th><th>Prva godina ukupno</th></tr></thead>
+        <tbody>
+          <tr class="mine"><td>Moja ponuda</td><td class="num">320 € (304 € odmah)</td><td class="num">5,81 €</td><td class="num">309,81 €</td></tr>
+          <tr><td>Predložak uz prilagodbu, tržišni prosjek</td><td class="num">500 do 1.500 €</td><td class="num">60 do 315 €*</td><td class="num">560 do 1.815 €</td></tr>
+          <tr><td>Stranica s booking sustavom, tržišni prosjek</td><td class="num">1.500 do 4.000 €</td><td class="num">60 do 315 €*</td><td class="num">1.560 do 4.315 €</td></tr>
+          <tr><td>Pretplata na gotovu platformu</td><td class="num">bez izrade</td><td class="num">240 do 960 €</td><td class="num">240 do 960 €</td></tr>
+          <tr><td>Agencijski paketi (primjer javnog cjenika)</td><td class="num">398 do 995 €</td><td class="num">nije navedeno</td><td class="num">od 398 €</td></tr>
+        </tbody>
+      </table></div>
+      <p class="src">* Samo hosting (50 do 300 € godišnje) i domena (10 do 15 € godišnje), bez rada na izmjenama. Rasponi: Apartmanica, „Cijena web stranice za apartmane" (hrvatsko tržište). Agencijski paketi: webdizajn.biz, cjenik zabilježen u kolovozu 2025. Cijene konkurencije provjerite prije prezentacije.</p>
+    </article>
+
+    <article class="slide">
+      <div class="eyebrow">Plaćanje</div>
+      <h2>Jedna uplata na IBAN, bez obveze na godine</h2>
+      <div class="two">
+        <ol class="list">
+          <li>Dogovorimo sadržaj: slike, opis, cijene i uvjete.</li>
+          <li>Uplatite cijenu izrade na IBAN.</li>
+          <li>Izradim stranicu i pošaljem vam je na pregled.</li>
+          <li>Objava stranice i predaja panela s QR kodom.</li>
+        </ol>
+        <div style="display:grid;gap:14px;align-content:start">
+          <div class="iban"><small>Primatelj</small>[Naziv obrta]<small style="margin-top:8px">IBAN</small>HR__ ____ ____ ____ ____ _<small style="margin-top:8px">Iznos</small>304,00 € uz odluku odmah, inače 320,00 €</div>
+          <p class="sub" style="font-size:14px">Podaci za uplatu upisuju se prije objave stranice.</p>
+        </div>
+      </div>
+    </article>
+  </div>
+  <div class="deckbar">
+    <span class="count"><span id="d2count">1 / 3</span><span class="dots" id="d2dots"></span></span>
+    <div class="grp"><button class="btn ghost" id="d2prev">← Natrag</button><button class="btn" id="d2next">Dalje →</button></div>
+  </div>
+</div></section>
+
+<!-- 05 POKLON -->
+<style>
+.gift{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center}
+.stage{border:1px solid var(--line);background:var(--surface);padding:32px 24px 0;display:flex;justify-content:center;align-items:flex-end;gap:18px;min-height:380px;position:relative}
+.stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;background:var(--bg);border-top:1px solid var(--line)}
+.panel{position:relative;z-index:1;width:200px;background:#f4f1ea;color:#0a1319;padding:18px 16px 20px;text-align:center;display:grid;gap:10px;box-shadow:0 18px 40px rgba(0,0,0,.45);margin-bottom:22px;transform:rotate(-2deg)}
+.panel h4{font-size:16px;letter-spacing:-.01em}
+.panel svg{width:120px;height:120px;margin:0 auto}
+.panel .stars{color:#c98a1a;letter-spacing:3px;font-size:16px}
+.panel small{font-size:12px;color:#3c4a54}
+.bottle{position:relative;z-index:1;width:82px;margin-bottom:22px}
+.photo{position:relative;z-index:1;width:220px;background:#f4f1ea;padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.45);margin-bottom:22px;transform:rotate(-2deg)}
+.photo img{display:block;width:100%;height:auto}
+.stage figcaption{position:absolute;left:10px;top:10px;font-size:12px;color:var(--muted)}
+.gift h3{font-size:clamp(24px,3.2vw,32px);margin-bottom:10px}
+.tip{border-left:2px solid var(--sun);padding:6px 0 6px 16px;margin:20px 0}
+.gstats{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.gstats div{padding:18px 18px 0 0}
+.gstats b{font-family:var(--display);font-size:clamp(40px,5vw,56px);color:var(--sea);display:block;line-height:1}
+.gstats span{font-size:14px;color:var(--muted)}
+@media (max-width:800px){.gift{grid-template-columns:1fr}.gstats{grid-template-columns:1fr}}
+</style>
+<section class="band locked" id="poklon" hidden><div class="wrap">
+  <div class="sechead"><div class="no">05 · POKLON</div><h2>Uz stranicu dobivate panel s QR kodom za Google recenzije</h2></div>
+  <div class="gift">
+    <figure class="stage" style="margin:0">
+      <figcaption>Panel s QR kodom koji dobivate</figcaption>
+      <div class="photo"><img src="data:image/jpeg;base64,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" alt="Drveni panel s QR kodom za Google recenzije, na stalku" width="321" height="378"></div>
+      <svg class="bottle" viewBox="0 0 70 230" role="img" aria-label="Boca vina">
+        <path d="M27 6h16v58c0 10 18 22 18 46v108a6 6 0 0 1-6 6H15a6 6 0 0 1-6-6V110c0-24 18-36 18-46Z" fill="#2a0f18" stroke="var(--muted)" stroke-width="1.2"/>
+        <rect x="27" y="2" width="16" height="16" fill="var(--sun)"/>
+        <rect x="14" y="130" width="42" height="56" fill="#f4f1ea"/>
+        <path d="M22 148h26M25 158h20M28 168h14" stroke="#0a1319" stroke-width="2"/>
+      </svg>
+    </figure>
+    <div>
+      <h3>Panel stoji u apartmanu, gost skenira mobitelom i odmah piše recenziju</h3>
+      <p class="sub">Panel s QR kodom vodi ravno na vaš Google profil, bez traženja i bez tipkanja. Dobivate ga besplatno uz izradu stranice.</p>
+      <p class="tip"><b>Preporuka:</b> stavite panel pored boce vina koju darujete gostima na duljem boravku. Vino birate u cijeni koja vam odgovara. Gost koji je upravo dobio dar puno češće ostavi recenziju, a više dobrih recenzija znači više rezervacija.</p>
+      <div class="gstats">
+        <div><b class="num">88 %</b><span>putnika kaže da su recenzije važne pri izboru smještaja (Amadeus)</span></div>
+        <div><b class="num">53 %</b><span>putnika odustalo je od rezervacije zbog loših recenzija o domaćinu (anketa Booking.com, 21.500 ispitanika)</span></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ZAVRŠNI POZIV -->
+<style>
+.close{background:radial-gradient(ellipse at 85% 0%,rgba(79,184,214,.18),transparent 60%),var(--band)}
+.close .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
+.close h2{font-size:clamp(32px,4.8vw,54px);margin:12px 0 24px}
+.ticks{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.ticks li{position:relative;padding-left:34px;font-size:17px;color:var(--muted)}
+.ticks li b{color:var(--ink);font-weight:600}
+.ticks li::before{content:"";position:absolute;left:0;top:3px;width:21px;height:21px;border-radius:50%;background:var(--good)}
+.ticks li::after{content:"";position:absolute;left:6px;top:9px;width:9px;height:5px;border-left:2px solid var(--on-accent);border-bottom:2px solid var(--on-accent);transform:rotate(-45deg)}
+.calcline{margin-top:26px;border-left:3px solid var(--sun);padding-left:14px;font-weight:600;max-width:52ch}
+.receipt{background:#f4f1ea;color:#0a1319;padding:26px 24px 24px;box-shadow:0 24px 60px rgba(0,0,0,.5);position:relative;transform:rotate(1deg)}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:radial-gradient(circle at 10px 0,#f4f1ea 9px,transparent 10px) 0 0/20px 10px repeat-x}
+.rc-h{display:flex;justify-content:space-between;gap:12px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#5b6b75;padding-bottom:12px;border-bottom:2px solid #0a1319}
+.rc-l{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1px dashed #c9c4b8;font-size:15px}
+.rc-l>span:last-child{white-space:nowrap;text-align:right}
+.rc-l small{display:block;font-size:12px;color:#5b6b75}
+.rc-l s{color:#8a8f93;margin-right:6px}
+.rc-l .gift-t{color:#1d6b49;font-weight:600}
+.rc-t{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 0 18px}
+.rc-t span{font-weight:600}
+.rc-t b{font:700 36px var(--display)}
+.deal{width:100%;font-size:17px;padding:15px;background:#0a1319;border-color:#0a1319;color:#f4f1ea}
+.deal:hover{background:var(--sea);border-color:var(--sea);color:var(--on-accent)}
+.deal.done,.deal.done:hover{background:#1d6b49;border-color:#1d6b49;color:#fff}
+.rc-ok{margin-top:12px;font-size:15px;color:#1d6b49;font-weight:600;text-align:center}
+@media (max-width:800px){.close .wrap{grid-template-columns:1fr}.receipt{transform:none}}
+</style>
+<section class="band close locked" id="kraj" hidden><div class="wrap">
+  <div>
+    <div class="eyebrow">Zadnji korak</div>
+    <h2>Što kažete na to da odmah napravimo web stranicu?</h2>
+    <ul class="ticks">
+      <li><b>Cijena danas 304 €</b> umjesto 320 €</li>
+      <li><b>Panel s QR kodom</b> za Google recenzije na poklon</li>
+      <li><b>Održavanje samo 5,81 € godišnje</b>, bez mjesečnih troškova</li>
+      <li><b>Na Googleu do <span id="readyM"></span></b>, prije nego krenu rezervacije za sezonu</li>
+    </ul>
+    <p class="calcline" id="closeSave"></p>
+  </div>
+  <div class="receipt" aria-label="Sažetak ponude">
+    <div class="rc-h"><span>Ponuda</span><span id="rcDate"></span></div>
+    <div class="rc-l"><span>Izrada web stranice<small>uz popust za odluku danas</small></span><span class="num"><s>320,00 €</s> 304,00 €</span></div>
+    <div class="rc-l"><span>Panel s QR kodom</span><span class="gift-t">poklon</span></div>
+    <div class="rc-l"><span>Održavanje</span><span class="num">5,81 € godišnje</span></div>
+    <div class="rc-t"><span>Danas plaćate</span><b class="num">304,00 €</b></div>
+    <button class="btn deal" id="deal" type="button">Dogovoreno, krećemo</button>
+    <p class="rc-ok" id="dealOk" hidden role="status">Hvala na povjerenju! Krećemo s izradom odmah.</p>
+  </div>
+</div></section>
+</main>
+
+<style>
+.sources{border-top:1px solid var(--line);padding:24px 0 44px;font-size:13px;color:var(--muted)}
+.sources ul{margin:8px 0 0;padding-left:18px;display:grid;gap:3px}
+.sources a{color:inherit}
+</style>
+<footer class="sources locked" hidden><div class="wrap">
+  Izvori podataka
+  <ul>
+    <li><a href="https://www.hotrec.eu/media/static/files/import/all_news_2026_2026_35/full-study_european-hotel-distribution-study-2026_hotrec.pdf">HOTREC, European Hotel Distribution Study 2026</a></li>
+    <li><a href="https://porezna-uprava.gov.hr/Misljenja/Detaljno/2568">Porezna uprava, PDV na proviziju stranih agencija</a></li>
+    <li><a href="https://www.amadeus-hospitality.com/insight/its-not-about-the-booking-its-about-everything-that-came-before-it/">Amadeus, važnost recenzija</a> · <a href="https://www.phocuswire.com/booking-com-reviews">Booking.com, anketa o recenzijama</a></li>
+    <li><a href="https://www.webull.com/news/15938541403882496">TravelBoom, 2027 Leisure Travel Study</a></li>
+    <li><a href="https://apartmanica.com/en/cijena-web-stranice-za-apartmane-sto-mozete-ocekivati-u-2026">Apartmanica, cijene web stranica za apartmane</a></li>
+  </ul>
+</div></footer>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var eur=function(n){return n.toLocaleString('hr-HR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'};
+  var eur0=function(n){return Math.round(n).toLocaleString('hr-HR')+' €'};
+  var pct=function(n){return n.toLocaleString('hr-HR',{maximumFractionDigits:2})+' %'};
+  var PRICE=304, MAINT=5.81, VAT=0.25;
+  var locked=[].slice.call(document.querySelectorAll('.locked'));
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function to(id){var el=$(id); if(el) el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
+
+  /* pitanje */
+  $('isOwner').onclick=function(){
+    $('nope').hidden=true; this.setAttribute('aria-pressed','true'); $('isManager').setAttribute('aria-pressed','false');
+    locked.forEach(function(s){s.hidden=false}); $('steps').hidden=false; resizeDecks(); setTimeout(function(){to('prez')},30);
+  };
+  $('isManager').onclick=function(){
+    this.setAttribute('aria-pressed','true'); $('isOwner').setAttribute('aria-pressed','false');
+    locked.forEach(function(s){s.hidden=true}); $('steps').hidden=true; $('nope').hidden=false;
+  };
+  $('back').onclick=function(){$('nope').hidden=true;$('isManager').setAttribute('aria-pressed','false');$('isManager').focus()};
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-to]'); if(b) to(b.dataset.to)});
+
+  /* aktivni dio u izborniku */
+  if('IntersectionObserver' in window){
+    var navb=[].slice.call(document.querySelectorAll('#steps button'));
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){navb.forEach(function(b){b.setAttribute('aria-current',b.dataset.to===e.target.id?'true':'false')})}})},{rootMargin:'-45% 0px -50% 0px'});
+    ['prez','kalk','ponuda','poklon'].forEach(function(id){io.observe($(id))});
+  }
+
+  /* prezentacije */
+  var decks=[];
+  function deck(id,after){
+    var d=$(id),n=d.children.length,cnt=$(id+'count'),prev=$(id+'prev'),next=$(id+'next'),dots=$(id+'dots');
+    dots.innerHTML=new Array(n+1).join('<i></i>');
+    function idx(){var b=0,best=1e9;[].forEach.call(d.children,function(s,k){var x=Math.abs(s.offsetLeft-d.scrollLeft);if(x<best){best=x;b=k}});return b}
+    function go(i){d.scrollTo({left:d.children[i].offsetLeft,behavior:reduce?'auto':'smooth'})}
+    function upd(){var i=idx();cnt.textContent=(i+1)+' / '+n;prev.disabled=i===0;prev.style.opacity=i===0?.4:1;
+      [].forEach.call(dots.children,function(x,k){x.className=k===i?'on':''});
+      next.textContent=i===n-1?after.label:'Dalje →'}
+    prev.onclick=function(){go(Math.max(0,idx()-1))};
+    next.onclick=function(){var i=idx(); if(i===n-1) to(after.id); else go(i+1)};
+    d.addEventListener('scroll',upd);
+    d.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){e.preventDefault();next.click()} if(e.key==='ArrowLeft'){e.preventDefault();prev.click()}});
+    decks.push(upd); upd();
+  }
+  function resizeDecks(){decks.forEach(function(f){f()})}
+  window.addEventListener('resize',resizeDecks);
+  deck('d1',{id:'kalk',label:'Kalkulator ↓'});
+  deck('d2',{id:'poklon',label:'Poklon ↓'});
+
+  /* graf po godinama */
+  var YEARS=[2013,2015,2017,2019,2021,2023,2025];
+  var series={
+    eu:{d:[57.6,52.9,52.0,47.0,55.2,50.9,51.3],o:[19.7,23.1,26.0,29.2,28.8,29.6,29.9],src:'Europski hoteli, ponderirano, bez hotelskih lanaca.',
+        take:'Od 2013. do 2025. posrednici su s 20 došli na 30 od svakih 100 noćenja. Polovica gostiju i dalje rezervira izravno.'},
+    de:{d:[67.3,65.5,60.9,59.7,62.9,59.2,59.7],o:[20.6,24.5,27.7,30.6,29.2,32.5,31.9],src:'Njemački hoteli (348 hotela u 2025.).',
+        take:'U Njemačkoj je udio posrednika narastao s 21 na 32 od 100 noćenja. Izravno i dalje rezervira 60 od 100.'},
+    it:{d:[null,59.3,64.1,59.7,67.3,63.7,64.0],o:[null,20.5,20.3,24.1,21.1,22.3,21.1],src:'Talijanski hoteli; podatak za 2013. nije pouzdan pa nije prikazan.',
+        take:'U Italiji izravno rezervira 64 od 100 noćenja, najviše u Europi. Posrednici drže oko 21 od 100.'},
+    hr:{d:[52.4,null,51.3,29.6,33.3,46.9,null],o:[11.8,null,19.5,20.9,28.2,20.3,null],src:'Hrvatski hoteli; uzorak je malen pa brojke skaču, a za 2015. i 2025. nema podatka.',
+        take:'U Hrvatskoj su posrednici 2013. imali 12 od 100 noćenja, a 2021. i 2023. već 28 odnosno 20 od 100.'}
+  };
+  var f1=function(v){return v.toLocaleString('hr-HR',{maximumFractionDigits:1})+' %'};
+  function drawLC(k){
+    var s=series[k],W=760,H=320,L=44,R=40,T=26,B=34,MAX=70;
+    var x=function(i){return L+i*(W-L-R)/(YEARS.length-1)},y=function(v){return T+(1-v/MAX)*(H-T-B)};
+    var g='';
+    for(var v=0;v<=MAX;v+=10){g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="12" fill="var(--muted)">'+v+' %</text>'}
+    YEARS.forEach(function(yr,i){g+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle" font-size="13" fill="var(--muted)">'+yr+'.</text>'});
+    function line(arr,col,above){
+      var p='',on=false,out='',last=-1;
+      arr.forEach(function(v,i){if(v==null){on=false;return}p+=(on?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);on=true;last=i});
+      out+='<path d="'+p+'" fill="none" stroke="'+col+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+      arr.forEach(function(v,i){if(v==null)return;var e=i===last;
+        out+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(e?6:4)+'" fill="'+(e?col:'var(--surface)')+'" stroke="'+col+'" stroke-width="2"><title>'+YEARS[i]+'.: '+f1(v)+'</title></circle>'+
+          '<text x="'+(x(i)+(i===0?-6:e?6:0))+'" y="'+(y(v)+(above?-13:22))+'" text-anchor="'+(i===0?'start':e?'end':'middle')+'" font-size="'+(e?15:12)+'" font-weight="'+(e?700:500)+'" fill="'+(e?col:'var(--muted)')+'">'+f1(v)+'</text>'});
+      return out}
+    $('lc').innerHTML=g+line(s.d,'var(--sea)',true)+line(s.o,'var(--ota)',false);
+    $('lcTake').textContent=s.take; $('lcSrc').textContent=s.src;
+  }
+  $('cty').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+    [].forEach.call(this.children,function(c){c.setAttribute('aria-pressed',c===b?'true':'false')});drawLC(b.dataset.c)});
+  drawLC('eu');
+
+  /* vremenska crta indeksacije */
+  (function(){
+    var MJ=['sij','velj','ožu','tra','svi','lip','srp','kol','ruj','lis','stu','pro'];
+    var MJG=['siječnja','veljače','ožujka','travnja','svibnja','lipnja','srpnja','kolovoza','rujna','listopada','studenoga','prosinca'];
+    var MJU=['siječnju','veljači','ožujku','travnju','svibnju','lipnju','srpnju','kolovozu','rujnu','listopadu','studenome','prosincu'];
+    var now=new Date(),m0=now.getMonth(),h='',sez=[];
+    for(var i=0;i<10;i++){var m=(m0+i)%12;var s=m>=5&&m<=8;if(s)sez.push(i);h+='<div class="m'+(s?' sez':'')+'">'+MJ[m]+'</div>'}
+    h+='<div class="band b1" style="grid-column:1 / 2">Izrada</div><div class="band b2" style="grid-column:2 / 5">Google indeksira (2 do 3 mj.)</div><div class="band b3" style="grid-column:5 / 11">Web radi i donosi upite</div>';
+    if(sez.length)h+='<div class="sz" style="grid-column:'+(sez[0]+1)+' / '+(sez[sez.length-1]+2)+'">sezona</div>';
+    $('tl').innerHTML=h;
+    $('tlTake').textContent='Napravimo li web u '+MJU[m0]+', do '+MJG[(m0+3)%12]+' je na Googleu, prije nego gosti počnu rezervirati sezonu.';
+  })();
+
+  /* kalkulator */
+  var st={comm:15,disc:5,yrs:10};
+  function chips(id,key){var box=$(id);box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st[key]=+b.dataset.v;
+    [].forEach.call(box.children,function(c){c.setAttribute('aria-pressed',c===b?'true':'false')});calc()})}
+  chips('commChips','comm');chips('discChips','disc');chips('yrChips','yrs');
+  var rev=$('rev'),revN=$('revN');
+  rev.addEventListener('input',function(){revN.value=rev.value;calc()});
+  revN.addEventListener('input',function(){var x=parseFloat(revN.value)||0;rev.value=Math.min(60000,Math.max(1000,x));calc()});
+  $('costs').addEventListener('input',calc); $('costs').addEventListener('change',calc); $('card').addEventListener('input',calc);
+  function n(id){var x=parseFloat($(id).value);return isNaN(x)||x<0?0:x}
+  function on(id){return $('on_'+id).checked}
+  /* paušalni obrt 2026: osnovica 15 % gornje granice razreda, porez 12 % */
+  var RAZ=[11300,15300,19900,30600,40000,50000,60000], obrtTip='job';
+  function base(g){for(var i=0;i<RAZ.length;i++){if(g<=RAZ[i])return RAZ[i]*0.15}return RAZ[RAZ.length-1]*0.15}
+  function pausal(g){return base(g)*0.12}
+  /* doprinosi 2026: glavni posao 290,98 € mj.; uz zaposlenje 17,5 % paušalnog dohotka godišnje; umirovljenik 0 */
+  function dop(g){return obrtTip==='main'?290.98*12:obrtTip==='job'?base(g)*0.175:0}
+  $('obrtTip').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;obrtTip=b.dataset.v;[].forEach.call(this.children,function(c){c.setAttribute('aria-pressed',c===b?'true':'false')});calc()});
+  function other(g){ /* troškovi isti za svaki kanal, osim poreza obrta koji ovisi o prihodu */
+    var a={clean:n('clean_n')*n('clean_p'),util:n('util'),supp:n('supp'),fix:n('fix'),obrt:pausal(g)+dop(g),
+           gr:n('beds')*(n('pk')+n('tp')+n('cl')),wine:n('wine_n')*n('wine_p')},t=0;
+    for(var k in a){if(on(k))t+=a[k]} return {a:a,t:t}}
+  function card(cls,title,rows,keep,delta){
+    return '<div class="card '+cls+'"><h4>'+title+'</h4>'+rows.filter(Boolean).map(function(r){return '<div class="ln"><span>'+r[0]+'</span><span class="num '+(r[2]||'')+'">'+r[1]+'</span></div>'}).join('')+
+      '<div class="keep"><span>Vama ostaje</span><b class="num">'+keep+'</b></div>'+(delta?'<em class="delta num">'+delta+'</em>':'')+'</div>'}
+  function calc(){
+    var R=Math.max(0,parseFloat(revN.value)||0),c=st.comm/100,d=st.disc/100;
+    var com=R*c,vat=com*VAT,cost=c*(1+VAT),first=PRICE+MAINT;
+    var cr=n('card')/100, fee=R*cr;
+    var oB=other(R),oW=other(R),oD=other(R*(1-d));
+    /* korak 1 */
+    var keep1=R-com-vat-fee;
+    $('lossBig').textContent=eur0(com+vat+fee);
+    var w=function(x){return R>0?(x/R*100):0};
+    $('bar3').innerHTML='<i class="k" style="width:'+w(keep1)+'%"></i><i class="c" style="width:'+w(com)+'%"></i><i class="v" style="width:'+w(vat)+'%"></i><i class="f" style="width:'+w(fee)+'%"></i>';
+    $('leg3').innerHTML='<li style="--c:var(--sea)">Vama ostaje<b class="num">'+eur0(keep1)+'</b></li>'+
+      '<li style="--c:var(--ota)">Provizija Bookinga '+pct(st.comm)+'<b class="num">'+eur0(com)+'</b></li>'+
+      '<li style="--c:var(--sun)">PDV 25 % na proviziju<b class="num">'+eur0(vat)+'</b></li>'+
+      '<li style="--c:#c792ea">Naplata karticom '+pct(cr*100)+'<b class="num">'+eur0(fee)+'</b></li>';
+    /* korak 2 */
+    var kB=R-com-vat-fee-oB.t, kW=R-oW.t, kD=R*(1-d)-oD.t;
+    var ost=function(o){return o.t>0?['Ostali troškovi','−'+eur0(o.t),'neg']:null};
+    $('split').innerHTML=
+      card('bad','Preko Bookinga',[['Gost plaća',eur0(R)],['Provizija '+pct(st.comm),'−'+eur0(com),'neg'],['PDV na proviziju','−'+eur0(vat),'neg'],['Naplata karticom '+pct(cr*100),'−'+eur0(fee),'neg'],ost(oB)],eur0(kB),'')+
+      card('good','Vaš web, bez popusta',[['Gost plaća',eur0(R)],['Provizija i PDV','0 €'],ost(oW)],eur0(kW),'+'+eur0(kW-kB)+' za vas')+
+      card('good best','Vaš web, popust '+pct(st.disc),[['Gost plaća',eur0(R*(1-d))],['Popust gostu','−'+eur0(R*d),'neg'],['Provizija i PDV','0 €'],ost(oD)],eur0(kD),'+'+eur0(kD-kB)+' za vas');
+    /* ostali troškovi */
+    ['clean','util','supp','fix','obrt','gr','wine'].forEach(function(k){$('a_'+k).textContent=eur0(oB.a[k]);$('on_'+k).closest('.cr').classList.toggle('off',!on(k))});
+    $('pz').textContent=eur(pausal(R)); $('dz').textContent=eur(dop(R));
+    $('a_tot').textContent='−'+eur0(oB.t);
+    $('compete').innerHTML='<b>Cijena na vašem webu je konkurentna.</b> Za isti apartman i isti termin gost kod vas plati '+pct(st.disc)+' manje nego na Bookingu, a vama i dalje ostaje '+eur0(kD-kB)+' više nego preko Bookinga.';
+    /* korak 3: kroz godine */
+    var N=st.yrs, takeY=com+vat+fee, webN=PRICE+MAINT*N, saveN=(kD-kB)*N-webN;
+    $('yLoss').textContent=eur0(takeY*N);
+    $('yLossSub').textContent=eur0(takeY)+' godišnje × '+N+' godina';
+    $('yWeb').textContent=eur0(webN);
+    $('yWebSub').textContent='304 € izrada + 5,81 € godišnje × '+N+' godina';
+    $('ySave').textContent=(saveN>=0?'+':'')+eur0(saveN);
+    $('ySaveSub').textContent='Kad bi isti gosti rezervirali na webu uz '+pct(st.disc)+' popusta, nakon troška weba.';
+    $('closeSave').textContent=(kD-kB)>0?'Prema vašim brojkama iz kalkulatora, web vam svake godine ostavlja '+eur0(kD-kB)+' više nego Booking, a izrada se plaća samo jednom.':'';
+    var gain=cost+cr-d;
+    $('payback').textContent=gain>0?'Prema brojkama iz kalkulatora, izrada i prva godina održavanja ('+eur(first)+') vrate se nakon '+eur0(first/gain)+' direktnih rezervacija.':'';
+  }
+  calc();
+
+  /* završni poziv */
+  (function(){
+    var MJG=['siječnja','veljače','ožujka','travnja','svibnja','lipnja','srpnja','kolovoza','rujna','listopada','studenoga','prosinca'];
+    var now=new Date();
+    $('readyM').textContent=MJG[(now.getMonth()+3)%12];
+    $('rcDate').textContent=now.toLocaleDateString('hr-HR',{day:'numeric',month:'long',year:'numeric'});
+    $('deal').addEventListener('click',function(){this.textContent='✓ Dogovoreno';this.classList.add('done');$('dealOk').hidden=false});
+  })();
+})();
+</script>
+</body>
+</html>
